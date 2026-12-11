@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1b4a3a">
 <title>Rentas | Quinta Bugambilia</title>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -186,6 +185,10 @@ textarea{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line)
     <div class="g2"><div class="f"><label>Total venta ($)</label><input type="number" inputmode="decimal" step="0.01" id="f-total" oninput="saldo()" required></div><div class="f"><label>Saldo ($)</label><input id="f-saldo" readonly></div></div>
     <div class="g2"><div class="f"><label>Anticipo 1 ($)</label><input type="number" inputmode="decimal" step="0.01" id="f-a1" oninput="saldo()"></div><div class="f"><label>Fecha anticipo 1</label><input type="date" id="f-fa1"></div></div>
     <div class="g2"><div class="f"><label>Anticipo 2 ($)</label><input type="number" inputmode="decimal" step="0.01" id="f-a2" oninput="saldo()"></div><div class="f"><label>Fecha anticipo 2</label><input type="date" id="f-fa2"></div></div>
+    <div class="g2" id="x3" style="display:none"><div class="f"><label>Anticipo 3 ($)</label><input type="number" inputmode="decimal" step="0.01" id="f-a3" oninput="saldo()"></div><div class="f"><label>Fecha anticipo 3</label><input type="date" id="f-fa3"></div></div>
+    <div class="g2" id="x4" style="display:none"><div class="f"><label>Anticipo 4 ($)</label><input type="number" inputmode="decimal" step="0.01" id="f-a4" oninput="saldo()"></div><div class="f"><label>Fecha anticipo 4</label><input type="date" id="f-fa4"></div></div>
+    <div class="g2" id="x5" style="display:none"><div class="f"><label>Anticipo 5 ($)</label><input type="number" inputmode="decimal" step="0.01" id="f-a5" oninput="saldo()"></div><div class="f"><label>Fecha anticipo 5</label><input type="date" id="f-fa5"></div></div>
+    <button type="button" class="chip" id="f-addant" onclick="masAnt()" style="margin-bottom:10px"><i class="fas fa-plus"></i> Agregar otro anticipo</button>
     <div class="fs">Comisión (automática)</div>
     <div class="g2"><div class="f"><label>Comisión 20% ($)</label><input id="f-com" readonly></div><div class="f"><label>Cobrada ($)</label><input id="f-comp" readonly></div></div>
     <div class="f"><label>Estado</label><input id="f-comst" readonly></div>
@@ -246,7 +249,8 @@ function aFecha(s,mdy){
 const aISO=(s,mdy)=>{const d=aFecha(s,mdy);return d?iso(d):""};
 const fmtF=d=>d?d.getDate()+" "+MC[d.getMonth()]+(d.getFullYear()!==new Date().getFullYear()?" "+d.getFullYear():""):"—";
 const hoy0=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
-const saldoDe=r=>Math.max(0,num(r.total_venta)-num(r.anticipo1)-num(r.anticipo2));
+const antic=r=>[1,2,3,4,5].reduce((s,i)=>s+num(r["anticipo"+i]),0);   /* hasta 5 anticipos */
+const saldoDe=r=>Math.max(0,Math.round((num(r.total_venta)-antic(r))*100)/100);
 const ent=r=>aFecha(r.fecha_entrada),sal=r=>aFecha(r.fecha_salida)||ent(r);
 /* ---- Comisión: 20% del total de la venta ---- */
 const COM_PCT=0.20,r2=n=>Math.round((n+Number.EPSILON)*100)/100;
@@ -273,12 +277,12 @@ const delAnio=()=>datos.filter(r=>{const e=ent(r);return e&&e.getFullYear()===an
 function anios(){const s=new Set(datos.map(r=>{const e=ent(r);return e&&e.getFullYear()}).filter(Boolean));s.add(new Date().getFullYear());const a=[...s].sort((x,y)=>y-x);if(!a.includes(anio))anio=a[0];$("anio").innerHTML=a.map(y=>`<option ${y===anio?"selected":""}>${y}</option>`).join("")}
 function todo(){inicio();render();pintarCal();resumen();renderCom();renderHist()}
 async function api(accion,extra){const r=await fetch(URL_API,{method:"POST",body:JSON.stringify({accion,...extra})});let j;try{j=await r.json()}catch(e){throw new Error("El servidor no respondió bien. Revisa que el Apps Script esté publicado.")}if(j.status!=="success")throw new Error(j.message||"Error del servidor");return j}
-const pl=r=>({folio:r.folio,nombre:r.nombre,mes_renta:r.mes_renta,telefono:r.telefono,hospedaje:r.hospedaje,evento:r.evento,fecha_entrada:aISO(r.fecha_entrada),fecha_salida:aISO(r.fecha_salida),total_venta:r.total_venta,anticipo1:r.anticipo1,fecha_anticipo1:aISO(r.fecha_anticipo1,true),anticipo2:r.anticipo2,fecha_anticipo2:aISO(r.fecha_anticipo2,true),saldo:saldoDe(r),telefono_2:r.telefono_2,anotaciones:r.anotaciones});
+const pl=r=>({folio:r.folio,nombre:r.nombre,mes_renta:r.mes_renta,telefono:r.telefono,hospedaje:r.hospedaje,evento:r.evento,fecha_entrada:aISO(r.fecha_entrada),fecha_salida:aISO(r.fecha_salida),total_venta:r.total_venta,anticipo1:r.anticipo1,fecha_anticipo1:aISO(r.fecha_anticipo1,true),anticipo2:r.anticipo2,fecha_anticipo2:aISO(r.fecha_anticipo2,true),anticipo3:r.anticipo3||0,fecha_anticipo3:aISO(r.fecha_anticipo3,true),anticipo4:r.anticipo4||0,fecha_anticipo4:aISO(r.fecha_anticipo4,true),anticipo5:r.anticipo5||0,fecha_anticipo5:aISO(r.fecha_anticipo5,true),saldo:saldoDe(r),telefono_2:r.telefono_2,anotaciones:r.anotaciones});
 const buscar=f=>datos.find(r=>String(r.folio)===String(f));
 
 /* ---- Inicio ---- */
 function inicio(){
-  let t=0,c=0,s=0;const rs=delAnio();rs.forEach(r=>{t+=num(r.total_venta);c+=num(r.anticipo1)+num(r.anticipo2);s+=saldoDe(r)});
+  let t=0,c=0,s=0;const rs=delAnio();rs.forEach(r=>{t+=num(r.total_venta);c+=antic(r);s+=saldoDe(r)});
   $("k-t").textContent=$$(t);$("k-c").textContent=$$(c);$("k-s").textContent=$$(s);$("k-b").style.width=(t?Math.min(100,c/t*100):0)+"%";
   $("k-r").textContent=rs.length;$("k-r2").textContent=rs.filter(r=>saldoDe(r)===0).length+" liquidadas";
   const h=hoy0(),a=h.getFullYear(),m=h.getMonth(),n=new Date(a,m+1,0).getDate();let oc=0;
@@ -307,7 +311,7 @@ function render(){
   $("list").innerHTML=r.length?r.map(tarjeta).join(""):`<div class="empty"><i class="fas fa-calendar-xmark"></i>Sin reservaciones con estos filtros.<br>Toca + para agregar una.</div>`;
 }
 function tarjeta(x){
-  const t=num(x.total_venta),p=num(x.anticipo1)+num(x.anticipo2),s=saldoDe(x),e=ent(x),sa=sal(x),h=hoy0();
+  const t=num(x.total_venta),p=antic(x),s=saldoDe(x),e=ent(x),sa=sal(x),h=hoy0();
   const noches=e&&sa?Math.round((sa-e)/864e5):0,tel=String(x.telefono||x.telefono_2||"").replace(/\D/g,"");
   const d=e?Math.round((e-h)/864e5):null,cu=d===null?"":sa<h?"Pasada":d<=0?"En curso":d===1?"Mañana":"En "+d+" días";
   return `<div class="rc ${s>0?"debe":""}">
@@ -327,7 +331,7 @@ const fTel=t=>{const d=String(t||"").replace(/\D/g,"");return d.length===10?d.re
 const MAPS="https://maps.google.com/?q=28.958324,-111.029503";
 let waF=null,waK="saldo";
 function mensajes(x){
-  const nom=(x.nombre||"").trim().split(/\s+/)[0]||"",hola=nom?"Hola "+nom+" 😊":"Hola 😊",s=saldoDe(x),t=num(x.total_venta),p=num(x.anticipo1)+num(x.anticipo2),e=ent(x);
+  const nom=(x.nombre||"").trim().split(/\s+/)[0]||"",hola=nom?"Hola "+nom+" 😊":"Hola 😊",s=saldoDe(x),t=num(x.total_venta),p=antic(x),e=ent(x);
   const ms=[hola,"","Te compartimos el estado de tu reservación en *Quinta Bugambilia*"+(e?" del *"+fmtF(e)+"*":"")+":","",
     "💰 Total de la renta: "+$$(t),"✅ Pagado: "+$$(p),
     s>0?"📌 *Saldo para liquidar tu renta: "+$$(s)+"*":"🎉 *Tu renta ya está liquidada*",
@@ -354,8 +358,10 @@ async function abonar(){
   const r=buscar($("ab-f").value),m=num($("ab-m").value);if(!r||m<=0){toast("Escribe un monto válido");return}
   if(m>saldoDe(r)+0.005&&!confirm("El abono ("+$c(m)+") es mayor al saldo ("+$c(saldoDe(r))+"). ¿Registrarlo de todos modos?"))return;
   const p=pl(r),h=iso(new Date());
-  if(!num(r.anticipo1)){p.anticipo1=m;p.fecha_anticipo1=h}else{p.anticipo2=num(r.anticipo2)+m;p.fecha_anticipo2=h}
-  p.saldo=Math.max(0,num(r.total_venta)-num(p.anticipo1)-num(p.anticipo2));
+  let k=0;for(let i=1;i<=5;i++){if(!num(p["anticipo"+i])){k=i;break}}
+  if(!k){toast("Ya tiene 5 anticipos. Edita la reservación para ajustar un monto.");return}
+  p["anticipo"+k]=m;p["fecha_anticipo"+k]=h;
+  p.saldo=Math.max(0,num(r.total_venta)-[1,2,3,4,5].reduce((t,i)=>t+num(p["anticipo"+i]),0));
   try{await api("actualizar",{payload:p});cerrar("m-ab");toast("Abono registrado");cargar()}catch(e){toast("No se pudo guardar: "+(e.message||e))}
 }
 
@@ -409,7 +415,17 @@ function resumen(){
 
 /* ---- Formulario ---- */
 $("f-mes").innerHTML=MESES.map(m=>`<option value="${m}">${cap(m)}</option>`).join("");
-function saldo(){$("f-saldo").value=Math.max(0,num($("f-total").value)-num($("f-a1").value)-num($("f-a2").value)).toFixed(2);$("f-com").value=r2(num($("f-total").value)*COM_PCT).toFixed(2)}
+function saldo(){$("f-saldo").value=Math.max(0,num($("f-total").value)-num($("f-a1").value)-num($("f-a2").value)-num($("f-a3").value)-num($("f-a4").value)-num($("f-a5").value)).toFixed(2);$("f-com").value=r2(num($("f-total").value)*COM_PCT).toFixed(2)}
+/* anticipos 3 a 5: se muestran solo los que tienen datos y un botón para agregar el siguiente */
+function ver3a5(){
+  let ult=2;for(let k=3;k<=5;k++){if(num($("f-a"+k).value)>0||$("f-fa"+k).value)ult=k}
+  for(let k=3;k<=5;k++)$("x"+k).style.display=k<=ult?"":"none";
+  $("f-addant").style.display=ult>=5?"none":"";
+}
+function masAnt(){
+  for(let k=3;k<=5;k++){const e=$("x"+k);if(e.style.display==="none"){e.style.display="";$("f-a"+k).focus();break}}
+  $("f-addant").style.display=$("x5").style.display==="none"?"":"none";
+}
 function autoMes(){const d=aFecha($("f-ent").value);if(d)$("f-mes").value=MESES[d.getMonth()]}
 function revisar(){
   const e=aFecha($("f-ent").value),s=aFecha($("f-sal").value)||e,w=$("f-warn"),fol=$("f-folio").value;w.style.display="none";if(!e)return;
@@ -420,7 +436,7 @@ function revisar(){
 function abrirNuevo(fecha){
   $("m-t").textContent="Nueva reservación";$("form").reset();$("f-folio").value="";$("btn-d").style.display="none";
   if(fecha){$("f-ent").value=fecha;$("f-sal").value=fecha;autoMes()}else $("f-mes").value=MESES[new Date().getMonth()];
-  $("f-warn").style.display="none";saldo();$("f-comp").value="0.00";$("f-comst").value="Pendiente";$("m-form").classList.add("on");
+  $("f-warn").style.display="none";saldo();ver3a5();$("f-comp").value="0.00";$("f-comst").value="Pendiente";$("m-form").classList.add("on");
 }
 function abrirEditar(f){
   const r=buscar(f);if(!r)return;$("m-t").textContent="Folio "+f;$("f-folio").value=r.folio;$("btn-d").style.display="";
@@ -428,12 +444,12 @@ function abrirEditar(f){
   set("f-nombre",r.nombre);set("f-tel",r.telefono);set("f-tel2",r.telefono_2);set("f-hosp",r.hospedaje);set("f-evt",r.evento);
   $("f-mes").value=(r.mes_renta||"").toLowerCase()||MESES[new Date().getMonth()];
   set("f-ent",aISO(r.fecha_entrada));set("f-sal",aISO(r.fecha_salida));set("f-total",r.total_venta);set("f-a1",r.anticipo1);set("f-a2",r.anticipo2);
-  set("f-fa1",aISO(r.fecha_anticipo1,true));set("f-fa2",aISO(r.fecha_anticipo2,true));set("f-notas",r.anotaciones);$("f-comp").value=comPag(r).toFixed(2);$("f-comst").value=estTxt(r);
-  saldo();revisar();$("m-form").classList.add("on");
+  set("f-fa1",aISO(r.fecha_anticipo1,true));set("f-fa2",aISO(r.fecha_anticipo2,true));for(let k=3;k<=5;k++){set("f-a"+k,r["anticipo"+k]||"");set("f-fa"+k,aISO(r["fecha_anticipo"+k],true))}set("f-notas",r.anotaciones);$("f-comp").value=comPag(r).toFixed(2);$("f-comst").value=estTxt(r);
+  saldo();ver3a5();revisar();$("m-form").classList.add("on");
 }
 async function guardar(ev){
   ev.preventDefault();const b=$("btn-g");b.disabled=true;b.textContent="Guardando…";const folio=$("f-folio").value,v=id=>$(id).value;
-  const payload={folio,nombre:v("f-nombre").trim(),mes_renta:v("f-mes"),telefono:v("f-tel"),hospedaje:v("f-hosp"),evento:v("f-evt"),fecha_entrada:v("f-ent"),fecha_salida:v("f-sal"),total_venta:v("f-total"),anticipo1:v("f-a1"),fecha_anticipo1:v("f-fa1"),anticipo2:v("f-a2"),fecha_anticipo2:v("f-fa2"),saldo:v("f-saldo"),telefono_2:v("f-tel2"),anotaciones:v("f-notas").trim()};
+  const payload={folio,nombre:v("f-nombre").trim(),mes_renta:v("f-mes"),telefono:v("f-tel"),hospedaje:v("f-hosp"),evento:v("f-evt"),fecha_entrada:v("f-ent"),fecha_salida:v("f-sal"),total_venta:v("f-total"),anticipo1:v("f-a1"),fecha_anticipo1:v("f-fa1"),anticipo2:v("f-a2"),fecha_anticipo2:v("f-fa2"),anticipo3:v("f-a3"),fecha_anticipo3:v("f-fa3"),anticipo4:v("f-a4"),fecha_anticipo4:v("f-fa4"),anticipo5:v("f-a5"),fecha_anticipo5:v("f-fa5"),saldo:v("f-saldo"),telefono_2:v("f-tel2"),anotaciones:v("f-notas").trim()};
   try{await api(folio?"actualizar":"crear",{payload});cerrar("m-form");toast(folio?"Reservación actualizada":"Reservación guardada");await cargar()}catch(e){toast("No se pudo guardar: "+(e.message||e))}
   b.disabled=false;b.textContent="Guardar";
 }
@@ -442,7 +458,7 @@ async function eliminar(){
   try{await api("eliminar",{folio:f});cerrar("m-form");toast("Reservación eliminada");cargar()}catch(e){toast("No se pudo eliminar: "+(e.message||e))}
 }
 function csv(){
-  const c=["folio","nombre","mes_renta","telefono","hospedaje","evento","fecha_entrada","fecha_salida","total_venta","anticipo1","anticipo2","saldo","comision","comision_pagada","comision_pendiente","anotaciones"];
+  const c=["folio","nombre","mes_renta","telefono","hospedaje","evento","fecha_entrada","fecha_salida","total_venta","anticipo1","anticipo2","anticipo3","anticipo4","anticipo5","saldo","comision","comision_pagada","comision_pendiente","anotaciones"];
   const l=[c.join(",")].concat(delAnio().map(r=>c.map(k=>'"'+String(k==="saldo"?saldoDe(r):k==="comision"?comDe(r):k==="comision_pagada"?comPag(r):k==="comision_pendiente"?comPen(r):(r[k]??"")).replace(/"/g,'""')+'"').join(",")));
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+l.join("\n")],{type:"text/csv"}));a.download="rentas-"+anio+".csv";a.click();
 }
@@ -454,23 +470,26 @@ function abrirDisp(){
 }
 async function dibujar(){
   const [a,m]=$("d-mes").value.split("-").map(Number);try{localStorage.setItem("qb-contacto",$("d-ct").value)}catch(e){}
-  try{await Promise.all([document.fonts.load('700 70px Fraunces'),document.fonts.load('500 30px "DM Sans"'),document.fonts.load('700 30px "DM Sans"')])}catch(e){}
-  const cv=$("cv"),c=cv.getContext("2d"),W=1080,H=1350,h0=hoy0().getTime(),RR=(x,y,w,h)=>{c.beginPath();(c.roundRect||c.rect).call(c,x,y,w,h,16)};
-  const rr=(x,y,w,h,col)=>{c.fillStyle=col;RR(x,y,w,h);c.fill()},tx=(t,x,y,f,col,al)=>{c.font=f;c.fillStyle=col;c.textAlign=al||"center";c.fillText(t,x,y)};
-  c.fillStyle="#efe8da";c.fillRect(0,0,W,H);c.fillStyle="#2d5a46";c.fillRect(0,0,W,250);c.fillStyle="#9a6b45";c.fillRect(0,250,W,12);
-  tx("Quinta Bugambilia",W/2,128,'700 76px Fraunces,serif',"#fff");tx("Fechas disponibles para tu evento o hospedaje",W/2,190,'500 30px "DM Sans",sans-serif',"#dcebe2");
+  const FD='"Bricolage Grotesque","Instrument Sans",system-ui,sans-serif',FB='"Instrument Sans",system-ui,sans-serif';
+  try{await Promise.all([document.fonts.load('700 70px "Bricolage Grotesque"'),document.fonts.load('500 30px "Instrument Sans"'),document.fonts.load('700 30px "Instrument Sans"')])}catch(e){}
+  const cv=$("cv"),c=cv.getContext("2d"),W=1080,H=1350,h0=hoy0().getTime(),RR=(x,y,w,h,r)=>{c.beginPath();(c.roundRect||c.rect).call(c,x,y,w,h,r==null?16:r)};
+  const rr=(x,y,w,h,col,r)=>{c.fillStyle=col;RR(x,y,w,h,r);c.fill()},tx=(t,x,y,f,col,al)=>{c.font=f;c.fillStyle=col;c.textAlign=al||"center";c.fillText(t,x,y)};
+  /* mármol de fondo y banda verde con esquinas redondeadas */
+  c.fillStyle="#f1f0eb";c.fillRect(0,0,W,H);
+  rr(0,-60,W,322,"#1b4a3a",[0,0,48,48]);
+  tx("Quinta Bugambilia",W/2,134,'700 80px '+FD,"#ffffff");tx("Fechas disponibles para tu evento o hospedaje",W/2,198,'500 30px '+FB,"#cfe3d8");
   const dias=new Date(a,m+1,0).getDate(),est=[];let full=0,medio=0;
   for(let d=1;d<=dias;d++){const pas=new Date(a,m,d).getTime()<h0,j=jornadas(new Date(a,m,d));est.push({pas,m:j.m,t:j.t});if(!pas){if(!j.m&&!j.t)full++;else if(!j.m||!j.t)medio++}}
-  tx(cap(MESES[m])+" "+a,W/2,360,'700 68px Fraunces,serif',"#2d5a46");
-  tx(full+" día"+(full===1?"":"s")+" libre"+(full===1?"":"s")+(medio?" · "+medio+" con una jornada libre":""),W/2,410,'500 30px "DM Sans",sans-serif',"#7b8080");
+  tx(cap(MESES[m])+" "+a,W/2,362,'700 68px '+FD,"#1b4a3a");
+  tx(full+" día"+(full===1?"":"s")+" libre"+(full===1?"":"s")+(medio?", "+medio+" con una jornada libre":""),W/2,412,'500 30px '+FB,"#6b7471");
   const mx=60,cw=(W-mx*2)/7,rh=112,y0=510,off=new Date(a,m,1).getDay();
-  ["Dom","Lun","Mar","Mié","Jue","Vie","Sáb"].forEach((n,i)=>tx(n,mx+cw*i+cw/2,490,'700 26px "DM Sans",sans-serif',"#7b8080"));
+  ["Dom","Lun","Mar","Mié","Jue","Vie","Sáb"].forEach((n,i)=>tx(n,mx+cw*i+cw/2,490,'700 26px '+FB,"#6b7471"));
   est.forEach((e,i)=>{const p=i+off,x=mx+cw*(p%7)+4,y=y0+rh*Math.floor(p/7),w=cw-8,hh=rh-8;
-    rr(x,y,w,hh,e.pas?"#e6dfd0":"#fbfbf8");c.strokeStyle="#e2dac9";c.lineWidth=2;RR(x,y,w,hh);c.stroke();
-    tx(String(i+1),x+12,y+30,'700 28px "DM Sans",sans-serif',e.pas?"#b9b5a8":"#2d5a46","left");if(e.pas)return;
-    [["Mañana",e.m],["Tarde",e.t]].forEach((q,k)=>{const py=y+38+k*30;rr(x+6,py,w-12,26,q[1]?"#9a6b45":"#dcebe2");tx(q[0],x+w/2,py+19,'700 18px "DM Sans",sans-serif',q[1]?"#fff":"#2d5a46")});});
-  [["#dcebe2","Disponible"],["#9a6b45","Ocupado"]].forEach((it,k)=>{const x=290+k*300;rr(x,1213,30,30,it[0]);tx(it[1],x+44,1237,'500 28px "DM Sans",sans-serif',"#3a4043","left")});
-  const ct=$("d-ct").value.trim();tx(ct?"Reserva con nosotros: "+ct:"Escríbenos para reservar tu fecha",W/2,1300,'700 32px "DM Sans",sans-serif',"#2f6690");
+    rr(x,y,w,hh,e.pas?"#e8e6de":"#fcfcfa",18);c.strokeStyle="#e2e0d7";c.lineWidth=2;RR(x,y,w,hh,18);c.stroke();
+    tx(String(i+1),x+12,y+30,'700 28px '+FD,e.pas?"#b3b0a4":"#1b4a3a","left");if(e.pas)return;
+    [["Mañana",e.m],["Tarde",e.t]].forEach((q,k)=>{const py=y+38+k*30;rr(x+6,py,w-12,26,q[1]?"#8d5b38":"#dcedf4",9);tx(q[0],x+w/2,py+19,'700 18px '+FB,q[1]?"#ffffff":"#1d77a0")});});
+  [["#dcedf4","Disponible"],["#8d5b38","Ocupado"]].forEach((it,k)=>{const x=290+k*300;rr(x,1213,30,30,it[0],9);tx(it[1],x+44,1237,'500 28px '+FB,"#262c2a","left")});
+  const ct=$("d-ct").value.trim();tx(ct?"Reserva con nosotros: "+ct:"Escríbenos para reservar tu fecha",W/2,1300,'700 32px '+FB,"#1b4a3a");
 }
 const nImg=()=>"disponibilidad-"+$("d-mes").selectedOptions[0].textContent.toLowerCase().replace(/\s/g,"-")+".png";
 function bajar(){const a=document.createElement("a");a.href=$("cv").toDataURL("image/png");a.download=nImg();a.click();toast("Imagen descargada")}

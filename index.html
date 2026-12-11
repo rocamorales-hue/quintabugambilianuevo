@@ -160,7 +160,7 @@ function fecha(s){if(!s)return null;s=String(s).trim();let m=s.match(/^(\d{4})-(
   if(m){if(m[4]){const d=new Date(s);return isNaN(d)?null:new Date(d.getFullYear(),d.getMonth(),d.getDate())}return new Date(+m[1],m[2]-1,+m[3])}
   m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);if(m)return new Date(+m[3],m[2]-1,+m[1]);const d=new Date(s);return isNaN(d)?null:new Date(d.getFullYear(),d.getMonth(),d.getDate())}
 const hoy0=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
-const saldo=r=>Math.max(0,num(r.total_venta)-num(r.anticipo1)-num(r.anticipo2));
+const saldo=r=>Math.max(0,r2(num(r.total_venta)-[1,2,3,4,5].reduce((s,i)=>s+num(r["anticipo"+i]),0)));
 /* comisión: 20% del total de la venta (igual que en Rentas) */
 const comDe=r=>r2(num(r.total_venta)*0.20);
 const comPag=r=>r.comision_pagada!==undefined&&r.comision_pagada!==""?r2(num(r.comision_pagada)):(String(r.fecha_cobrado||"").replace("-","").trim()?comDe(r):0);
