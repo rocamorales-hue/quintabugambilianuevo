@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <link rel="stylesheet" href="qb-theme.css">
 <style>
-body{max-width:520px;margin:0 auto;min-height:100vh;padding:env(safe-area-inset-top) 16px calc(env(safe-area-inset-bottom) + 32px);font-size:15px;line-height:1.35}
+body{max-width:520px;margin:0 auto;min-height:100vh;padding:env(safe-area-inset-top) 16px calc(env(safe-area-inset-bottom) + 120px);font-size:15px;line-height:1.35}
 button{border:0;color:inherit;cursor:pointer;text-align:left;background:none}
 
 /* encabezado */
@@ -89,6 +89,27 @@ button{border:0;color:inherit;cursor:pointer;text-align:left;background:none}
 .tags{display:flex;gap:6px;flex-wrap:wrap}.tg{font-size:12.5px;font-weight:700;padding:5px 10px;border-radius:999px;background:var(--blue2);color:var(--blue)}.tg.n{background:var(--bg);color:var(--text)}
 #ins{display:none;width:100%;margin-top:22px;min-height:48px;border-radius:15px;background:var(--wood);color:#fff;font-weight:700;font-size:15px;text-align:center}
 .foot{text-align:center;font-size:12.5px;color:var(--muted);margin-top:22px}
+
+/* ===== diseño tipo app: tarjeta destacada, accesos rápidos y barra inferior ===== */
+.nx{display:block;width:100%;text-align:left;background:var(--deep);color:#fff;border-radius:24px;padding:20px;margin-bottom:14px}
+.nx>span{display:block}.nx>span[hidden]{display:none}
+.nx-c{font-size:14px;font-weight:600;color:#dbeae3}.nx-c::first-letter{text-transform:uppercase}
+.nx-w{font-family:var(--f-disp);font-size:28px;font-weight:800;letter-spacing:-.02em;line-height:1.1;margin-top:6px}
+.nx-m{font-size:16px;color:#eaf3ee;margin-top:6px}.nx-m::first-letter{text-transform:uppercase}
+.nx-d{display:flex!important;align-items:flex-end;justify-content:space-between;margin-top:16px}
+.nx-d small{display:block;font-size:14px;color:#dbeae3}
+.nx-d b{display:block;font-family:var(--f-disp);font-size:34px;font-weight:800;line-height:1;letter-spacing:-.03em;margin-top:2px}
+.nx-d>span:last-child{font-size:14px;color:#dbeae3}
+.nx-bar{height:8px;border-radius:999px;background:rgba(255,255,255,.28);margin-top:10px;overflow:hidden}
+.nx-bar i{display:block;height:8px;border-radius:999px;background:#fff}
+.nx-btn{display:flex!important;align-items:center;justify-content:center;margin-top:18px;height:52px;border-radius:999px;background:#fff;color:var(--deep);font-size:17px;font-weight:700}
+.quick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:6px}
+.quick a{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 4px 12px;border-radius:20px;background:var(--card);border:1px solid var(--line);font-size:13px;font-weight:600;text-align:center;line-height:1.15}
+.qi{width:44px;height:44px;border-radius:50%;background:var(--ok2);color:var(--ink);display:flex;align-items:center;justify-content:center;font-size:19px}.qi.m{background:var(--bad2);color:var(--bad)}
+.nav{position:fixed;display:flex;align-items:center;z-index:50}
+.nav a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:48px;color:var(--muted);font-size:12px;font-weight:600;border-radius:20px}
+.nav a i{font-size:20px}.nav a.on{color:var(--ink);font-weight:700;background:var(--ok2)}
+.nav a.plus{flex:none;width:58px;height:58px;border-radius:50%;background:var(--deep);color:#fff;margin:-26px 6px 0;box-shadow:0 6px 14px rgba(17,85,63,.35)}.nav a.plus i{font-size:24px}
 </style>
 </head>
 <body>
@@ -101,22 +122,32 @@ button{border:0;color:inherit;cursor:pointer;text-align:left;background:none}
 
 <button class="estado" id="estado" onclick="detNow()"><i></i><span id="est-t">Cargando reservas…</span></button>
 
-<button class="ticket" id="next" onclick="det(0)" aria-label="Ver la próxima llegada">
-  <span class="stub"><small id="n-mes">&nbsp;</small><b id="n-dia">–</b><small id="n-sem">&nbsp;</small></span>
-  <span class="tk"><span class="cuando" id="n-c">Próxima llegada</span><span class="who" id="n-w">Cargando</span><span class="meta" id="n-m"></span><span class="pills" id="n-p"></span></span>
+<button class="nx" id="next" onclick="det(0)" aria-label="Ver la próxima llegada">
+  <span class="nx-c" id="n-c">Próxima llegada</span>
+  <span class="nx-w" id="n-w">Cargando</span>
+  <span class="nx-m" id="n-m"></span>
+  <span class="nx-d"><span><small>Falta por pagar</small><b id="n-deb">–</b></span><span id="n-pct"></span></span>
+  <span class="nx-bar"><i id="n-bar" style="width:0"></i></span>
+  <span class="nx-btn">Ver reserva</span>
+  <span hidden id="n-p"></span><span hidden><i id="n-mes"></i><i id="n-dia"></i><i id="n-sem"></i></span>
 </button>
 
-<h2 class="gt">Reservas</h2>
-<a class="tile t-rentas" href="rentas.html#reservas"><span class="ic"><i class="fas fa-key"></i></span><span><b>Rentas</b><br><small>Reservas, anticipos y saldos</small></span><span class="n"><em id="b-n">–</em><span>próximas</span></span></a>
-<a class="tile t-cal" href="rentas.html#calendario">
+<nav class="quick" aria-label="Accesos rápidos">
+  <a href="rentas.html#nueva"><span class="qi"><i class="fas fa-plus"></i></span>Nueva reserva</a>
+  <a href="rentas.html#calendario"><span class="qi"><i class="fas fa-calendar-days"></i></span>Calendario</a>
+  <a href="rentas.html#disponibilidad"><span class="qi"><i class="fas fa-circle-check"></i></span>Fechas libres</a>
+  <a href="rentas.html#comisiones"><span class="qi m"><i class="fas fa-percent"></i></span>Comisión</a>
+</nav>
+
+<div class="gt"><h2 style="font:inherit">Próximas entradas</h2><a href="rentas.html#reservas">Ver todas (<em id="b-n" style="font-style:normal">–</em>)</a></div>
+<div id="lista"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>
+
+<h2 class="gt">Este mes</h2>
+<a class="tile t-cal" href="rentas.html#calendario" style="margin-top:0">
   <b>Calendario</b>
   <div class="rib" id="rib" aria-hidden="true"></div>
   <small id="cal-t">Días libres y ocupados del mes</small>
 </a>
-<div class="duo">
-  <a class="tile t-new" href="rentas.html#nueva"><span class="ic"><i class="fas fa-plus"></i></span><b>Nueva reserva</b><small>Captura una renta</small></a>
-  <a class="tile t-disp" href="rentas.html#disponibilidad"><span class="ic"><i class="fas fa-image"></i></span><b>Disponibilidad</b><small>Imagen para tus clientes</small></a>
-</div>
 
 <h2 class="gt">Dinero</h2>
 <div class="duo" style="margin-top:0">
@@ -124,18 +155,23 @@ button{border:0;color:inherit;cursor:pointer;text-align:left;background:none}
   <a class="tile t-money" href="reembolsos.html"><span class="ic"><i class="fas fa-hand-holding-dollar"></i></span><span class="v" id="v-re">–</span><b>Reembolsos</b><small id="s-re">gastos por recuperar</small></a>
 </div>
 
-<h2 class="gt">Contratos</h2>
+<h2 class="gt" id="contratos">Contratos</h2>
 <div class="lista">
   <a href="hospedaje.html"><span class="ic"><i class="fas fa-bed"></i></span><span><b>Hospedaje</b><small>Estancias por noche</small></span><i class="fas fa-chevron-right chev"></i></a>
   <a href="eventos.html"><span class="ic"><i class="fas fa-champagne-glasses"></i></span><span><b>Evento</b><small>Con equipos y accesos</small></span><i class="fas fa-chevron-right chev"></i></a>
   <a href="eventohospedaje.html"><span class="ic"><i class="fas fa-file-contract"></i></span><span><b>Evento con hospedaje</b><small>Evento con noches incluidas</small></span><i class="fas fa-chevron-right chev"></i></a>
 </div>
 
-<div class="gt"><h2 style="font:inherit">Próximas entradas</h2><a href="rentas.html#reservas">Ver todas</a></div>
-<div id="lista"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>
-
 <button id="ins"><i class="fas fa-mobile-screen"></i> Instalar la app en tu celular</button>
 <div class="foot">Quinta Bugambilia, Real del 14, Hermosillo</div>
+
+<nav class="nav" aria-label="Principal">
+  <a class="on" href="index.html" aria-current="page"><i class="fas fa-house"></i>Inicio</a>
+  <a href="rentas.html#reservas"><i class="fas fa-list"></i>Reservas</a>
+  <a class="plus" href="rentas.html#nueva" aria-label="Nueva reserva"><i class="fas fa-plus"></i></a>
+  <a href="rentas.html#comisiones"><i class="fas fa-wallet"></i>Dinero</a>
+  <a href="#contratos"><i class="fas fa-bars"></i>Más</a>
+</nav>
 
 <div class="modal" id="m-det"><div class="sheet"><div class="grab"></div><div class="sh"><h3 id="d-n"></h3><button class="ibtn" onclick="cerrar('m-det')" aria-label="Cerrar"><i class="fas fa-xmark"></i></button></div><div id="d-b"></div></div></div>
 
@@ -183,10 +219,12 @@ function pintar(d){
   /* próxima llegada */
   if(UP.length){const x=UP[0],s=saldo(x.r),n=Math.round((x.s-x.e)/864e5);
     $("n-mes").textContent=MC[x.e.getMonth()];$("n-dia").textContent=x.e.getDate();$("n-sem").textContent=DS[x.e.getDay()];
-    $("n-c").textContent=cuando(dif(x));$("n-w").textContent=x.r.nombre||"Sin nombre";
-    $("n-m").textContent=tipo(x.r)+(n>0?", "+n+" noche"+(n>1?"s":""):"");
+    $("n-c").textContent="Próxima llegada · "+cuando(dif(x)).toLowerCase();$("n-w").textContent=x.r.nombre||"Sin nombre";
+    $("n-m").textContent=fD(x.e)+" · "+(n>0?n+" noche"+(n>1?"s":"")+" · ":"")+tipo(x.r);
+    const tot=num(x.r.total_venta),pc=tot>0?Math.max(0,Math.min(100,Math.round((tot-s)/tot*100))):100;
+    $("n-deb").textContent=$$(s);$("n-pct").textContent="Pagado "+pc+"%";$("n-bar").style.width=pc+"%";
     $("n-p").innerHTML=s>0?`<span class="pill">Debe ${$$(s)}</span>`:`<span class="pill ok">Liquidado</span>`}
-  else{$("n-mes").innerHTML="&nbsp;";$("n-dia").textContent="–";$("n-sem").innerHTML="&nbsp;";$("n-c").textContent="Sin llegadas";$("n-w").textContent="No hay reservas próximas";$("n-m").textContent="Agrega una con Nueva reserva";$("n-p").innerHTML=""}
+  else{$("n-mes").innerHTML="&nbsp;";$("n-dia").textContent="–";$("n-sem").innerHTML="&nbsp;";$("n-c").textContent="Sin llegadas";$("n-w").textContent="No hay reservas próximas";$("n-m").textContent="Agrega una con Nueva reserva";$("n-p").innerHTML="";$("n-deb").textContent="–";$("n-pct").textContent="";$("n-bar").style.width="0"}
   /* rentas y calendario */
   $("b-n").textContent=UP.length;
   const a=t.getFullYear(),m=t.getMonth(),nd=new Date(a,m+1,0).getDate();let oc=0,rib="";
