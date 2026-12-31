@@ -110,6 +110,13 @@ button{border:0;color:inherit;cursor:pointer;text-align:left;background:none}
 .nav a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:48px;color:var(--muted);font-size:12px;font-weight:600;border-radius:20px}
 .nav a i{font-size:20px}.nav a.on{color:var(--ink);font-weight:700;background:var(--ok2)}
 .nav a.plus{flex:none;width:58px;height:58px;border-radius:50%;background:var(--deep);color:#fff;margin:-26px 6px 0;box-shadow:0 6px 14px rgba(17,85,63,.35)}.nav a.plus i{font-size:24px}
+.mas{margin-top:22px}
+.mas summary{list-style:none;display:flex;align-items:center;justify-content:space-between;cursor:pointer;min-height:52px;padding:0 16px;border-radius:18px;background:var(--card);border:1px solid var(--line);font-family:var(--f-disp);font-size:18px;font-weight:700;color:var(--ink)}
+.mas summary::-webkit-details-marker{display:none}.mas summary i{font-size:14px;transition:transform .25s}.mas[open] summary i{transform:rotate(180deg)}
+.mas[open] .gt:first-of-type{margin-top:18px}
+.nx-bar i{transition:width .7s cubic-bezier(.2,.8,.2,1)}
+.nx:active,.quick a:active,.it:active{transform:scale(.985)}
+.nx,.quick a{transition:transform .15s}
 </style>
 </head>
 <body>
@@ -142,6 +149,13 @@ button{border:0;color:inherit;cursor:pointer;text-align:left;background:none}
 <div class="gt"><h2 style="font:inherit">Próximas entradas</h2><a href="rentas.html#reservas">Ver todas (<em id="b-n" style="font-style:normal">–</em>)</a></div>
 <div id="lista"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>
 
+<h2 class="gt">Dinero</h2>
+<div class="duo" style="margin-top:0">
+  <a class="tile t-money" href="rentas.html#comisiones"><span class="ic"><i class="fas fa-percent"></i></span><span class="v" id="v-com">–</span><b>Comisión</b><small id="s-com">por cobrar</small></a>
+  <a class="tile t-money" href="reembolsos.html"><span class="ic"><i class="fas fa-hand-holding-dollar"></i></span><span class="v" id="v-re">–</span><b>Reembolsos</b><small id="s-re">gastos por recuperar</small></a>
+</div>
+
+<details class="mas" id="contratos"><summary><span>Más</span><i class="fas fa-chevron-down"></i></summary>
 <h2 class="gt">Este mes</h2>
 <a class="tile t-cal" href="rentas.html#calendario" style="margin-top:0">
   <b>Calendario</b>
@@ -149,18 +163,16 @@ button{border:0;color:inherit;cursor:pointer;text-align:left;background:none}
   <small id="cal-t">Días libres y ocupados del mes</small>
 </a>
 
-<h2 class="gt">Dinero</h2>
-<div class="duo" style="margin-top:0">
-  <a class="tile t-money" href="rentas.html#comisiones"><span class="ic"><i class="fas fa-percent"></i></span><span class="v" id="v-com">–</span><b>Comisión</b><small id="s-com">por cobrar</small></a>
-  <a class="tile t-money" href="reembolsos.html"><span class="ic"><i class="fas fa-hand-holding-dollar"></i></span><span class="v" id="v-re">–</span><b>Reembolsos</b><small id="s-re">gastos por recuperar</small></a>
-</div>
 
-<h2 class="gt" id="contratos">Contratos</h2>
+<h2 class="gt">Contratos</h2>
 <div class="lista">
   <a href="hospedaje.html"><span class="ic"><i class="fas fa-bed"></i></span><span><b>Hospedaje</b><small>Estancias por noche</small></span><i class="fas fa-chevron-right chev"></i></a>
   <a href="eventos.html"><span class="ic"><i class="fas fa-champagne-glasses"></i></span><span><b>Evento</b><small>Con equipos y accesos</small></span><i class="fas fa-chevron-right chev"></i></a>
   <a href="eventohospedaje.html"><span class="ic"><i class="fas fa-file-contract"></i></span><span><b>Evento con hospedaje</b><small>Evento con noches incluidas</small></span><i class="fas fa-chevron-right chev"></i></a>
 </div>
+
+
+</details>
 
 <button id="ins"><i class="fas fa-mobile-screen"></i> Instalar la app en tu celular</button>
 <div class="foot">Quinta Bugambilia, Real del 14, Hermosillo</div>
@@ -170,7 +182,7 @@ button{border:0;color:inherit;cursor:pointer;text-align:left;background:none}
   <a href="rentas.html#reservas"><i class="fas fa-list"></i>Reservas</a>
   <a class="plus" href="rentas.html#nueva" aria-label="Nueva reserva"><i class="fas fa-plus"></i></a>
   <a href="rentas.html#comisiones"><i class="fas fa-wallet"></i>Dinero</a>
-  <a href="#contratos"><i class="fas fa-bars"></i>Más</a>
+  <a href="#contratos" onclick="document.getElementById('contratos').open=true"><i class="fas fa-bars"></i>Más</a>
 </nav>
 
 <div class="modal" id="m-det"><div class="sheet"><div class="grab"></div><div class="sh"><h3 id="d-n"></h3><button class="ibtn" onclick="cerrar('m-det')" aria-label="Cerrar"><i class="fas fa-xmark"></i></button></div><div id="d-b"></div></div></div>
@@ -234,8 +246,8 @@ function pintar(d){
   const pen=L.filter(x=>x.e<=t).reduce((s,x)=>s+comPen(x.r),0),np=L.filter(x=>x.e<=t&&comPen(x.r)>0).length;
   $("v-com").textContent=$$(pen);$("v-com").classList.toggle("pen",pen>0);$("s-com").textContent=np?np+" reserva"+(np>1?"s":"")+" por cobrar":"al corriente";
   /* lista agrupada */
-  const G=[["Próximos 7 días",x=>dif(x)<=7],["Próximos 30 días",x=>dif(x)>7&&dif(x)<=30],["Más adelante",x=>dif(x)>30]];let html="";
-  G.forEach(([n,f])=>{const it=UP.map((x,i)=>({x,i})).filter(o=>f(o.x)).slice(0,12);if(!it.length)return;
+  const G=[["Próximos 7 días",x=>dif(x)<=7],["Próximos 30 días",x=>dif(x)>7&&dif(x)<=30],["Más adelante",x=>dif(x)>30]];let html="",shown=0;
+  G.forEach(([n,f])=>{const it=UP.map((x,i)=>({x,i})).filter(o=>f(o.x)).slice(0,Math.max(0,4-shown));shown+=it.length;if(!it.length)return;
     html+=`<div class="grp">${n}</div>`+it.map(({x,i})=>{const s=saldo(x.r);return `<button class="it" onclick="det(${i})"><div class="dt"><b>${x.e.getDate()}</b><small>${MC[x.e.getMonth()]}</small></div><div class="m"><div class="n">${esc(x.r.nombre||"Sin nombre")}</div><div class="s">${cuando(dif(x))}, ${tipo(x.r).toLowerCase()}</div></div><span class="bd ${s>0?"":"ok"}">${s>0?$$(s):"Liquidado"}</span></button>`}).join("")});
   $("lista").innerHTML=html||`<div class="empty"><i class="fas fa-calendar-check"></i>No hay entradas próximas.<br>Toca Nueva reserva para agregar una.</div>`;
 }

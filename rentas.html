@@ -99,6 +99,29 @@ textarea{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line)
 .favb{display:none;margin-top:12px;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.16);font-size:13px}
 .hp{background:var(--mar);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:10px}.hp.an{opacity:.55}.hp .t{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.hp .t b{font-size:16px;color:var(--ok)}.hp .d{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.5}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ===== formulario por pasos ===== */
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:2px 0 16px}
+.steps button{background:none;text-align:left;font-size:13px;font-weight:600;color:var(--muted);padding:0;display:flex;flex-direction:column;gap:7px;min-height:44px;justify-content:flex-end}
+.steps button i{display:block;height:6px;border-radius:999px;background:var(--line);transition:background .25s}
+.steps button.on{color:var(--ink);font-weight:700}.steps button.on i,.steps button.ok i{background:var(--deep)}
+.stp{display:none}.stp.on{display:block;animation:in .25s}
+.stbar{position:sticky;bottom:0;margin:6px -18px calc(env(safe-area-inset-bottom)*-1 - 18px);padding:12px 18px calc(env(safe-area-inset-bottom) + 18px);background:var(--card);border-top:1px solid var(--line)}
+.stsum{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:10px}
+.stsum span{display:block;font-size:13px;color:var(--muted)}.stsum b{font-family:var(--f-disp);font-size:26px;line-height:1.1}
+.stsal{font-size:15px;font-weight:700}
+.foot[data-p="1"] #btn-d,.foot[data-p="2"] #btn-d{display:none}
+.foot .btn.b1{flex:1.4}
+/* ===== tarjeta compacta de reserva ===== */
+.rcs{display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;transition:transform .15s}
+.rcs:active{transform:scale(.985)}
+.rcs .rm{font-size:13px}.rcs .rm i{color:var(--wood);margin-left:4px}
+.rcs .pbar{margin:12px 0 6px}
+.rp{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+.rd-t{font-size:13px;font-weight:700;color:var(--wood);margin:16px 0 6px}
+.rd-l{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.rd-l div{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;font-size:15px}.rd-l div+div{border-top:1px solid var(--line)}
+.rd-l small{display:block;font-size:13px;color:var(--muted)}
 </style>
 <link rel="stylesheet" href="qb-theme.css">
 </head>
@@ -170,18 +193,21 @@ textarea{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line)
 
 <div class="modal" id="m-form"><div class="sheet"><div class="grab"></div>
   <div class="sh"><h3 id="m-t">Nueva reservación</h3><button class="ibtn" onclick="cerrar('m-form')" aria-label="Cerrar"><i class="fas fa-xmark"></i></button></div>
-  <form id="form" onsubmit="guardar(event)">
+  <form id="form" onsubmit="guardar(event)" novalidate oninput="barra()" onkeydown="if(event.key==='Enter'&&event.target.tagName==='INPUT'&&P<3){event.preventDefault();paso(P+1)}">
     <input type="hidden" id="f-folio">
-    <div class="f"><label>Cliente</label><input id="f-nombre" required placeholder="Nombre completo"></div>
-    <div class="g2"><div class="f"><label>Teléfono</label><input id="f-tel" type="tel" inputmode="tel"></div><div class="f"><label>Teléfono 2</label><input id="f-tel2" type="tel" inputmode="tel"></div></div>
-    <div class="fs">Estancia</div>
+    <div class="steps" role="group" aria-label="Pasos"><button type="button" onclick="paso(1)"><i></i>1 · Fechas</button><button type="button" onclick="paso(2)"><i></i>2 · Cliente</button><button type="button" onclick="paso(3)"><i></i>3 · Pagos</button></div>
+    <div class="stp" data-s="1">
     <div class="g2"><div class="f"><label>Entrada</label><input type="date" id="f-ent" onchange="autoMes();revisar()"></div><div class="f"><label>Salida</label><input type="date" id="f-sal" onchange="revisar()"></div></div>
     <div class="g2"><div class="f"><label>Hospedaje</label><input id="f-hosp" placeholder="Ej. 12 personas"></div><div class="f"><label>Evento</label><input id="f-evt" placeholder="Ej. 50 personas"></div></div>
     <div class="f"><label>Mes de renta</label><select id="f-mes"></select></div>
     <div class="warn" id="f-warn"></div>
-    <div class="fs">Anotaciones</div>
-    <div class="f"><textarea id="f-notas" rows="3" placeholder="Escribe aquí lo que necesites recordar de esta reserva"></textarea></div>
-    <div class="fs">Pagos</div>
+    </div>
+    <div class="stp" data-s="2">
+    <div class="f"><label>Cliente</label><input id="f-nombre" required placeholder="Nombre completo"></div>
+    <div class="g2"><div class="f"><label>Teléfono</label><input id="f-tel" type="tel" inputmode="tel"></div><div class="f"><label>Teléfono 2</label><input id="f-tel2" type="tel" inputmode="tel"></div></div>
+    <div class="f"><label for="f-notas">Anotaciones</label><textarea id="f-notas" rows="3" placeholder="Escribe aquí lo que necesites recordar de esta reserva"></textarea></div>
+    </div>
+    <div class="stp" data-s="3">
     <div class="g2"><div class="f"><label>Total venta ($)</label><input type="number" inputmode="decimal" step="0.01" id="f-total" oninput="saldo()" required></div><div class="f"><label>Saldo ($)</label><input id="f-saldo" readonly></div></div>
     <div class="g2"><div class="f"><label>Anticipo 1 ($)</label><input type="number" inputmode="decimal" step="0.01" id="f-a1" oninput="saldo()"></div><div class="f"><label>Fecha anticipo 1</label><input type="date" id="f-fa1"></div></div>
     <div class="g2"><div class="f"><label>Anticipo 2 ($)</label><input type="number" inputmode="decimal" step="0.01" id="f-a2" oninput="saldo()"></div><div class="f"><label>Fecha anticipo 2</label><input type="date" id="f-fa2"></div></div>
@@ -192,7 +218,11 @@ textarea{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line)
     <div class="fs">Comisión (automática)</div>
     <div class="g2"><div class="f"><label>Comisión 20% ($)</label><input id="f-com" readonly></div><div class="f"><label>Cobrada ($)</label><input id="f-comp" readonly></div></div>
     <div class="f"><label>Estado</label><input id="f-comst" readonly></div>
-    <div class="foot"><button type="button" class="btn b3" id="btn-d" onclick="eliminar()" aria-label="Eliminar"><i class="fas fa-trash"></i></button><button type="button" class="btn b2" onclick="cerrar('m-form')">Cancelar</button><button class="btn b1" id="btn-g">Guardar</button></div>
+    </div>
+    <div class="stbar">
+      <div class="stsum"><div><span>Total</span><b id="st-tot">$0</b></div><div id="st-sal" class="stsal"></div></div>
+      <div class="foot" id="foot" data-p="1"><button type="button" class="btn b3" id="btn-d" onclick="eliminar()" aria-label="Eliminar"><i class="fas fa-trash"></i></button><button type="button" class="btn b2" id="bk" onclick="atras()">Cancelar</button><button type="button" class="btn b1" id="nx" onclick="paso(P+1)">Siguiente</button><button class="btn b1" id="btn-g" style="display:none">Guardar</button></div>
+    </div>
   </form>
 </div></div>
 
@@ -206,6 +236,7 @@ textarea{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line)
 </div></div>
 <div class="modal" id="m-dia"><div class="sheet"><div class="grab"></div><div class="sh"><h3 id="dia-t"></h3><button class="ibtn" onclick="cerrar('m-dia')" aria-label="Cerrar"><i class="fas fa-xmark"></i></button></div><div id="dia-b"></div></div></div>
 
+<div class="modal" id="m-rd"><div class="sheet"><div class="grab"></div><div class="sh"><h3 id="rd-n"></h3><button class="ibtn" onclick="cerrar('m-rd')" aria-label="Cerrar"><i class="fas fa-xmark"></i></button></div><div id="rd-b"></div></div></div>
 <div class="modal" id="m-ab"><div class="sheet"><div class="grab"></div><div class="sh"><h3>Registrar abono</h3><button class="ibtn" onclick="cerrar('m-ab')" aria-label="Cerrar"><i class="fas fa-xmark"></i></button></div>
   <p id="ab-i" style="margin-bottom:12px;color:var(--muted)"></p><input type="hidden" id="ab-f">
   <div class="f"><label>Monto ($)</label><input type="number" inputmode="decimal" id="ab-m" placeholder="0.00"></div>
@@ -278,6 +309,7 @@ function anios(){const s=new Set(datos.map(r=>{const e=ent(r);return e&&e.getFul
 function todo(){inicio();render();pintarCal();resumen();renderCom();renderHist()}
 async function api(accion,extra){const r=await fetch(URL_API,{method:"POST",body:JSON.stringify({accion,...extra})});let j;try{j=await r.json()}catch(e){throw new Error("El servidor no respondió bien. Revisa que el Apps Script esté publicado.")}if(j.status!=="success")throw new Error(j.message||"Error del servidor");return j}
 const pl=r=>({folio:r.folio,nombre:r.nombre,mes_renta:r.mes_renta,telefono:r.telefono,hospedaje:r.hospedaje,evento:r.evento,fecha_entrada:aISO(r.fecha_entrada),fecha_salida:aISO(r.fecha_salida),total_venta:r.total_venta,anticipo1:r.anticipo1,fecha_anticipo1:aISO(r.fecha_anticipo1,true),anticipo2:r.anticipo2,fecha_anticipo2:aISO(r.fecha_anticipo2,true),anticipo3:r.anticipo3||0,fecha_anticipo3:aISO(r.fecha_anticipo3,true),anticipo4:r.anticipo4||0,fecha_anticipo4:aISO(r.fecha_anticipo4,true),anticipo5:r.anticipo5||0,fecha_anticipo5:aISO(r.fecha_anticipo5,true),saldo:saldoDe(r),telefono_2:r.telefono_2,anotaciones:r.anotaciones});
+document.addEventListener("click",e=>{const r=document.getElementById("rd-b");if(r&&r.contains(e.target)&&e.target.closest("button,a"))document.getElementById("m-rd").classList.remove("on")});
 const buscar=f=>datos.find(r=>String(r.folio)===String(f));
 
 /* ---- Inicio ---- */
@@ -311,6 +343,22 @@ function render(){
   $("list").innerHTML=r.length?r.map(tarjeta).join(""):`<div class="empty"><i class="fas fa-calendar-xmark"></i>Sin reservaciones con estos filtros.<br>Toca + para agregar una.</div>`;
 }
 function tarjeta(x){
+  const t=num(x.total_venta),p=antic(x),s=saldoDe(x),e=ent(x),sa=sal(x),h=hoy0();
+  const noches=e&&sa?Math.round((sa-e)/864e5):0,d=e?Math.round((e-h)/864e5):null,cu=d===null?"":sa<h?"Pasada":d<=0?"En curso":d===1?"Mañana":"En "+d+" días";
+  const f=e?(noches>0?fmtF(e)+" → "+fmtF(sa):fmtF(e)):"Sin fecha";
+  return `<button class="rc rcs ${s>0?"debe":""}" onclick="verRes('${x.folio}')" aria-label="Ver reserva de ${esc(x.nombre||"Sin nombre")}">
+  <div class="rh"><span class="av">${esc(ini(x.nombre))}</span><div><div class="rn">${esc(x.nombre||"Sin nombre")}</div><div class="rm">${f}${noches>0?" · "+noches+" noche"+(noches>1?"s":""):""}${cu?" · "+cu:""}${String(x.anotaciones||"").trim()?'<i class="fas fa-note-sticky" aria-label="Tiene anotaciones"></i>':""}</div></div><span class="badge ${s>0?"bad":"ok"}">${s>0?"Debe "+$$(s):"Liquidado"}</span></div>
+  <div class="pbar"><i style="width:${t?Math.min(100,p/t*100):0}%"></i></div>
+  <div class="rp"><span>Pagado ${$$(p)}</span><span>Total ${$$(t)}</span></div></button>`;
+}
+function verRes(f){
+  const r=buscar(f);if(!r)return;
+  let an="";for(let i=1;i<=5;i++){const m=num(r["anticipo"+i]);if(m>0){const d=aFecha(r["fecha_anticipo"+i],true);an+=`<div><span>Anticipo ${i}<small>${d?fmtF(d):"Sin fecha"}</small></span><b>${$c(m)}</b></div>`}}
+  $("rd-n").textContent="Folio "+r.folio;
+  $("rd-b").innerHTML=tarjetaFull(r)+(an?`<div class="rd-t">Anticipos</div><div class="rd-l">${an}</div>`:"");
+  $("m-rd").classList.add("on");
+}
+function tarjetaFull(x){
   const t=num(x.total_venta),p=antic(x),s=saldoDe(x),e=ent(x),sa=sal(x),h=hoy0();
   const noches=e&&sa?Math.round((sa-e)/864e5):0,tel=String(x.telefono||x.telefono_2||"").replace(/\D/g,"");
   const d=e?Math.round((e-h)/864e5):null,cu=d===null?"":sa<h?"Pasada":d<=0?"En curso":d===1?"Mañana":"En "+d+" días";
@@ -394,7 +442,7 @@ function sabados(){
 function verDia(a,m,d){
   const f=new Date(a,m,d),rs=reservasDia(f),L={in:"Llega",mid:"Ocupado",out:"Sale"};
   $("dia-t").textContent=cap(DIAS[f.getDay()])+" "+d+" de "+MESES[m];
-  $("dia-b").innerHTML=rs.length?rs.map(x=>`<div class="tag bl" style="display:inline-block;margin-bottom:6px"><i class="fas fa-door-open"></i>${L[x.k]}</div>`+tarjeta(x.r)).join('<div style="height:12px"></div>')
+  $("dia-b").innerHTML=rs.length?rs.map(x=>`<div class="tag bl" style="display:inline-block;margin-bottom:6px"><i class="fas fa-door-open"></i>${L[x.k]}</div>`+tarjetaFull(x.r)).join('<div style="height:12px"></div>')
   :`<div class="empty"><i class="fas fa-circle-check"></i>Día libre<br><button class="btn b1" style="margin-top:14px;padding:0 24px" onclick="cerrar('m-dia');abrirNuevo('${iso(f)}')">Reservar este día</button></div>`;
   $("m-dia").classList.add("on");
 }
@@ -422,6 +470,23 @@ function ver3a5(){
   for(let k=3;k<=5;k++)$("x"+k).style.display=k<=ult?"":"none";
   $("f-addant").style.display=ult>=5?"none":"";
 }
+
+/* ---- formulario por pasos ---- */
+let P=1;
+function barra(){const t=num($("f-total").value),sd=num($("f-saldo").value);$("st-tot").textContent=$$(t);const e=$("st-sal");e.textContent=sd>0?"Saldo "+$$(sd):(t>0?"Liquidado":"");e.style.color=sd>0?"var(--bad)":"var(--ok)"}
+function paso(n){
+  P=Math.max(1,Math.min(3,n));
+  document.querySelectorAll(".stp").forEach(e=>e.classList.toggle("on",+e.dataset.s===P));
+  document.querySelectorAll(".steps button").forEach((b,i)=>{b.classList.toggle("on",i+1===P);b.classList.toggle("ok",i+1<P);if(i+1===P)b.setAttribute("aria-current","step");else b.removeAttribute("aria-current")});
+  $("bk").textContent=P===1?"Cancelar":"Atrás";$("nx").style.display=P<3?"":"none";$("btn-g").style.display=P===3?"":"none";$("foot").dataset.p=P;
+  const sh=$("m-form").querySelector(".sheet");if(sh)sh.scrollTop=0;barra();
+}
+const atras=()=>P===1?cerrar("m-form"):paso(P-1);
+function vForm(){
+  if(!$("f-nombre").value.trim()){paso(2);$("f-nombre").focus();toast("Escribe el nombre del cliente");return false}
+  const t=$("f-total").value;if(t===""||isNaN(+t)){paso(3);$("f-total").focus();toast("Escribe el total de la venta");return false}
+  return true;
+}
 function masAnt(){
   for(let k=3;k<=5;k++){const e=$("x"+k);if(e.style.display==="none"){e.style.display="";$("f-a"+k).focus();break}}
   $("f-addant").style.display=$("x5").style.display==="none"?"":"none";
@@ -436,7 +501,7 @@ function revisar(){
 function abrirNuevo(fecha){
   $("m-t").textContent="Nueva reservación";$("form").reset();$("f-folio").value="";$("btn-d").style.display="none";
   if(fecha){$("f-ent").value=fecha;$("f-sal").value=fecha;autoMes()}else $("f-mes").value=MESES[new Date().getMonth()];
-  $("f-warn").style.display="none";saldo();ver3a5();$("f-comp").value="0.00";$("f-comst").value="Pendiente";$("m-form").classList.add("on");
+  $("f-warn").style.display="none";saldo();ver3a5();$("f-comp").value="0.00";$("f-comst").value="Pendiente";paso(1);$("m-form").classList.add("on");
 }
 function abrirEditar(f){
   const r=buscar(f);if(!r)return;$("m-t").textContent="Folio "+f;$("f-folio").value=r.folio;$("btn-d").style.display="";
@@ -445,10 +510,10 @@ function abrirEditar(f){
   $("f-mes").value=(r.mes_renta||"").toLowerCase()||MESES[new Date().getMonth()];
   set("f-ent",aISO(r.fecha_entrada));set("f-sal",aISO(r.fecha_salida));set("f-total",r.total_venta);set("f-a1",r.anticipo1);set("f-a2",r.anticipo2);
   set("f-fa1",aISO(r.fecha_anticipo1,true));set("f-fa2",aISO(r.fecha_anticipo2,true));for(let k=3;k<=5;k++){set("f-a"+k,r["anticipo"+k]||"");set("f-fa"+k,aISO(r["fecha_anticipo"+k],true))}set("f-notas",r.anotaciones);$("f-comp").value=comPag(r).toFixed(2);$("f-comst").value=estTxt(r);
-  saldo();ver3a5();revisar();$("m-form").classList.add("on");
+  saldo();ver3a5();revisar();paso(1);$("m-form").classList.add("on");
 }
 async function guardar(ev){
-  ev.preventDefault();const b=$("btn-g");b.disabled=true;b.textContent="Guardando…";const folio=$("f-folio").value,v=id=>$(id).value;
+  ev.preventDefault();if(!vForm())return;const b=$("btn-g");b.disabled=true;b.textContent="Guardando…";const folio=$("f-folio").value,v=id=>$(id).value;
   const payload={folio,nombre:v("f-nombre").trim(),mes_renta:v("f-mes"),telefono:v("f-tel"),hospedaje:v("f-hosp"),evento:v("f-evt"),fecha_entrada:v("f-ent"),fecha_salida:v("f-sal"),total_venta:v("f-total"),anticipo1:v("f-a1"),fecha_anticipo1:v("f-fa1"),anticipo2:v("f-a2"),fecha_anticipo2:v("f-fa2"),anticipo3:v("f-a3"),fecha_anticipo3:v("f-fa3"),anticipo4:v("f-a4"),fecha_anticipo4:v("f-fa4"),anticipo5:v("f-a5"),fecha_anticipo5:v("f-fa5"),saldo:v("f-saldo"),telefono_2:v("f-tel2"),anotaciones:v("f-notas").trim()};
   try{await api(folio?"actualizar":"crear",{payload});cerrar("m-form");toast(folio?"Reservación actualizada":"Reservación guardada");await cargar()}catch(e){toast("No se pudo guardar: "+(e.message||e))}
   b.disabled=false;b.textContent="Guardar";
