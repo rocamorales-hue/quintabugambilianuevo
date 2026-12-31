@@ -117,6 +117,16 @@ button{border:0;color:inherit;cursor:pointer;text-align:left;background:none}
 .nx-bar i{transition:width .7s cubic-bezier(.2,.8,.2,1)}
 .nx:active,.quick a:active,.it:active{transform:scale(.985)}
 .nx,.quick a{transition:transform .15s}
+button.tile{text-align:left;font:inherit;color:inherit;width:100%;cursor:pointer;align-items:flex-start}
+.dtot{font-family:var(--f-disp);font-size:40px;font-weight:800;letter-spacing:-.03em;line-height:1.05;color:var(--bad)}.dtot.ok{color:var(--ok)}
+.dsub{font-size:15px;color:var(--muted);margin:2px 0 8px}
+.dh2{font-size:13px;font-weight:700;color:var(--wood);margin:16px 0 4px}
+.dr{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--line)}.dr:first-of-type{border-top:0}
+.dd{width:48px;height:52px;border-radius:14px;background:var(--wood2);color:var(--wood);display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none}.dd b{font-size:19px;line-height:1}.dd span{font-size:12px}
+.dm{flex:1;min-width:0}.dm b{display:block;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dm small{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+.da{font-size:16px;font-weight:800;color:var(--bad);white-space:nowrap}.dr.fut .da{color:var(--muted)}
+.dnote{margin-top:10px;padding:10px 14px;border-radius:14px;background:var(--ok2);color:var(--ink);font-size:14px;font-weight:600}
+.dgo{display:flex;align-items:center;justify-content:center;margin-top:16px;height:52px;border-radius:999px;background:var(--deep);color:#fff;font-size:16px;font-weight:700}
 </style>
 </head>
 <body>
@@ -151,8 +161,8 @@ button{border:0;color:inherit;cursor:pointer;text-align:left;background:none}
 
 <h2 class="gt">Dinero</h2>
 <div class="duo" style="margin-top:0">
-  <a class="tile t-money" href="rentas.html#comisiones"><span class="ic"><i class="fas fa-percent"></i></span><span class="v" id="v-com">–</span><b>Comisión</b><small id="s-com">por cobrar</small></a>
-  <a class="tile t-money" href="reembolsos.html"><span class="ic"><i class="fas fa-hand-holding-dollar"></i></span><span class="v" id="v-re">–</span><b>Reembolsos</b><small id="s-re">gastos por recuperar</small></a>
+  <button type="button" class="tile t-money" onclick="verCom()" aria-label="Ver el detalle de la comisión por cobrar"><span class="ic"><i class="fas fa-percent"></i></span><span class="v" id="v-com">–</span><b>Comisión</b><small id="s-com">por cobrar</small></button>
+  <button type="button" class="tile t-money" onclick="verRe()" aria-label="Ver el detalle de reembolsos pendientes"><span class="ic"><i class="fas fa-hand-holding-dollar"></i></span><span class="v" id="v-re">–</span><b>Reembolsos</b><small id="s-re">gastos por recuperar</small></button>
 </div>
 
 <details class="mas" id="contratos"><summary><span>Más</span><i class="fas fa-chevron-down"></i></summary>
@@ -185,6 +195,7 @@ button{border:0;color:inherit;cursor:pointer;text-align:left;background:none}
   <a href="#contratos" onclick="document.getElementById('contratos').open=true"><i class="fas fa-bars"></i>Más</a>
 </nav>
 
+<div class="modal" id="m-din"><div class="sheet"><div class="grab"></div><div class="sh"><h3 id="din-n"></h3><button class="ibtn" onclick="cerrar('m-din')" aria-label="Cerrar"><i class="fas fa-xmark"></i></button></div><div id="din-b"></div></div></div>
 <div class="modal" id="m-det"><div class="sheet"><div class="grab"></div><div class="sh"><h3 id="d-n"></h3><button class="ibtn" onclick="cerrar('m-det')" aria-label="Cerrar"><i class="fas fa-xmark"></i></button></div><div id="d-b"></div></div></div>
 
 <script>
@@ -243,6 +254,7 @@ function pintar(d){
   for(let i=1;i<=nd;i++){const f=new Date(a,m,i).getTime(),o=L.some(x=>f>=x.e.getTime()&&f<=x.s.getTime());if(o)oc++;rib+=`<i class="${o?"o":""}${f<t.getTime()?" p":""}${f===t.getTime()?" h":""}"></i>`}
   $("rib").innerHTML=rib;$("cal-t").textContent=oc+" de "+nd+" días ocupados en "+new Date(a,m,1).toLocaleDateString("es-MX",{month:"long"});
   /* comisión por cobrar: reservas ya realizadas */
+  COMR=L.filter(x=>comPen(x.r)>0).sort((p,q)=>p.e-q.e||num(p.r.folio)-num(q.r.folio));COMT=t;
   const pen=L.filter(x=>x.e<=t).reduce((s,x)=>s+comPen(x.r),0),np=L.filter(x=>x.e<=t&&comPen(x.r)>0).length;
   $("v-com").textContent=$$(pen);$("v-com").classList.toggle("pen",pen>0);$("s-com").textContent=np?np+" reserva"+(np>1?"s":"")+" por cobrar":"al corriente";
   /* lista agrupada */
@@ -252,6 +264,27 @@ function pintar(d){
   $("lista").innerHTML=html||`<div class="empty"><i class="fas fa-calendar-check"></i>No hay entradas próximas.<br>Toca Nueva reserva para agregar una.</div>`;
 }
 
+let COMR=[],COMT=hoy0(),GAS=[],GFAV=0;
+const dch=d=>d?`<div class="dd"><b>${d.getDate()}</b><span>${d.toLocaleDateString("es-MX",{month:"short"}).replace(".","")}</span></div>`:`<div class="dd"><b>–</b><span>&nbsp;</span></div>`;
+function verCom(){
+  const real=COMR.filter(x=>x.e<=COMT),fut=COMR.filter(x=>x.e>COMT),tot=real.reduce((s,x)=>s+comPen(x.r),0);
+  const fila=(x,c)=>{const p=comPag(x.r);return `<div class="dr ${c}">${dch(x.e)}<div class="dm"><b>${esc(x.r.nombre||"Sin nombre")}</b><small>Venta ${$$(x.r.total_venta)} · comisión ${$$(comDe(x.r))}${p>0?" · cobrado "+$$(p):""}</small></div><div class="da">${$$(comPen(x.r))}</div></div>`};
+  $("din-n").textContent="Comisión por cobrar";
+  $("din-b").innerHTML=`<div class="dtot ${tot>0?"":"ok"}">${$$(tot)}</div><div class="dsub">${real.length?real.length+" reserva"+(real.length>1?"s":"")+" ya realizada"+(real.length>1?"s":"")+", de la más vieja a la más nueva":"Estás al corriente"}</div>`
+   +(real.length?real.map(x=>fila(x,"")).join(""):"")
+   +(fut.length?`<div class="dh2">Reservas futuras (todavía no suman al total) · ${$$(fut.reduce((s,x)=>s+comPen(x.r),0))}</div>`+fut.map(x=>fila(x,"fut")).join(""):"")
+   +`<a class="dgo" href="rentas.html#comisiones">Registrar un pago de comisión</a>`;
+  abrir("m-din");
+}
+function verRe(){
+  const pen=GAS.filter(f=>num(f[5])>0).sort((a,b)=>(fecha(a[1])||0)-(fecha(b[1])||0)),tot=pen.reduce((s,f)=>s+num(f[5]),0);
+  $("din-n").textContent="Reembolsos pendientes";
+  $("din-b").innerHTML=`<div class="dtot ${tot>0?"":"ok"}">${$$(tot)}</div><div class="dsub">${pen.length?pen.length+" gasto"+(pen.length>1?"s":"")+" por recuperar, del más viejo al más nuevo":"Todo reembolsado"}</div>`
+   +pen.map(f=>`<div class="dr">${dch(fecha(f[1]))}<div class="dm"><b>${esc(f[2]||"Gasto")}</b><small>Costo ${$$(f[3])}${num(f[4])>0?" · abonado "+$$(f[4]):""}</small></div><div class="da">${$$(f[5])}</div></div>`).join("")
+   +(GFAV>0?`<div class="dnote">Saldo a favor: $${GFAV.toLocaleString("es-MX",{minimumFractionDigits:2,maximumFractionDigits:2})}. Se suma al siguiente abono.</div>`:"")
+   +`<a class="dgo" href="reembolsos.html">Registrar un reembolso</a>`;
+  abrir("m-din");
+}
 function det(i){const x=UP[i];if(x)abrirDet(x)}
 function detNow(){if(NOW[0])abrirDet(NOW[0])}
 function abrirDet(x){
@@ -265,7 +298,7 @@ function abrirDet(x){
   abrir("m-det");
 }
 
-function pintarRe(d){const n=(d.gastos||[]).reduce((s,f)=>s+num(f[5]),0);$("v-re").textContent=$$(n);$("v-re").classList.toggle("pen",n>0);$("s-re").textContent=n>0?"te deben":"todo reembolsado"}
+function pintarRe(d){GAS=d.gastos||[];GFAV=num(d.saldo_a_favor);const n=(d.gastos||[]).reduce((s,f)=>s+num(f[5]),0);$("v-re").textContent=$$(n);$("v-re").classList.toggle("pen",n>0);$("s-re").textContent=n>0?"te deben":"todo reembolsado"}
 async function dato(url,k,fn){
   try{const d=await (await fetch(url)).json();fn(d);try{localStorage.setItem(k,JSON.stringify(d))}catch(e){}return true}
   catch(e){return false}
